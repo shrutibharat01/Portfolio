@@ -474,8 +474,15 @@ def page() -> str:
         tiles = [photo("grid/" + f.name) for f in files[:12]]
         alts = [f"Instagram post {i+1}" for i in range(len(tiles))]
     else:
-        tiles = [photo(f"ig{i+1}.jpg") for i in range(9)]
-        alts = IG_ALT
+        tiles = []
+        for i in range(9):
+            try:
+                tiles.append(photo(f"ig{i+1}.jpg"))
+            except OSError:
+                break
+        if len(tiles) < 9:
+            tiles = [PHOTO, photo("about.jpg"), photo("ev_globe.jpg"), photo("ev_aws.jpg"), photo("ev_sign.jpg"), PHOTO]
+        alts = IG_ALT + ["Instagram post"] * 12
     n = len(tiles) - len(tiles) % 3
     cols = ["".join(f'<img alt="{alts[i]}" referrerpolicy="no-referrer" src="{tiles[i]}">' for i in range(c, n, 3)) for c in range(3)]
     topics = "".join(f"<span>{t}</span>" for t in IG_TOPICS)
